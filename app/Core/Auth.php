@@ -18,6 +18,9 @@ final class Auth
     public const PASSWORD_MIN_LENGTH = 8;
     public const PASSWORD_MAX_BYTES = 72;
 
+    // Hash dummy agar waktu verifikasi username yang tidak ada sama dengan password salah.
+    private const DUMMY_HASH = '$2y$10$kJ5GXI2GO6bOX0LnV/1yQOD9E0LaldtOt5DdO./knGfZABaRnpoaO';
+
     private static bool $sessionSynced = false;
 
     /**
@@ -42,21 +45,23 @@ final class Auth
             ];
         }
 
-        if ($username === '' || $password === '') {
-            $attempts->record($loginName, $ipAddress, false);
-
-            return [
-                'ok' => false,
-                'reason' => 'invalid',
-                'message' => 'Username atau password salah.',
-            ];
+        $users = new PenggunaRepository();
+        $user = null;
+        $hash = '';
+        if ($username !== '' && $password !== '') {
+            $user = $users->findByUsername($username);
+            $hash = is_array($user) ? (string) $user['password_hash'] : '';
         }
 
-        $users = new PenggunaRepository();
-        $user = $users->findByUsername($username);
-        $hash = is_array($user) ? (string) $user['password_hash'] : '';
+        if ($hash !== '') {
+            $passwordOk = password_verify($password, $hash);
+        } else {
+            // Samakan biaya verifikasi agar username tidak mudah ditebak lewat waktu respons.
+            password_verify($password, self::DUMMY_HASH);
+            $passwordOk = false;
+        }
 
-        if (!is_array($user) || $hash === '' || !password_verify($password, $hash)) {
+        if ($username === '' || $password === '' || !is_array($user) || $hash === '' || !$passwordOk) {
             $attempts->record($loginName, $ipAddress, false);
 
             return [

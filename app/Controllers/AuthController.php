@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Flash;
+use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\View;
@@ -14,6 +15,8 @@ use App\Core\View;
  */
 final class AuthController
 {
+    private const PESAN_SISTEM = 'Terjadi kesalahan sistem. Coba lagi atau hubungi admin.';
+
     /**
      * @param array<string, string> $params
      */
@@ -23,10 +26,16 @@ final class AuthController
         $username = '';
 
         if ($request->method() === 'POST') {
-            $username = trim((string) $request->post('username', ''));
-            $password = (string) $request->post('password', '');
+            $username = trim(self::postString($request, 'username'));
+            $password = self::postString($request, 'password');
 
-            $result = Auth::attempt($username, $password, $request->ip());
+            try {
+                $result = Auth::attempt($username, $password, $request->ip());
+            } catch (\Throwable $e) {
+                Logger::exception($e, 'Login gagal diproses');
+                $result = ['ok' => false, 'message' => self::PESAN_SISTEM];
+            }
+
             if ($result['ok']) {
                 $user = Auth::user();
                 Flash::set('success', 'Selamat datang, ' . (string) ($user['nama_lengkap'] ?? '') . '.');
@@ -61,12 +70,17 @@ final class AuthController
         $error = null;
 
         if ($request->method() === 'POST') {
-            $result = Auth::changePassword(
-                (int) Auth::id(),
-                (string) $request->post('password_lama', ''),
-                (string) $request->post('password_baru', ''),
-                (string) $request->post('password_konfirmasi', '')
-            );
+            try {
+                $result = Auth::changePassword(
+                    (int) Auth::id(),
+                    self::postString($request, 'password_lama'),
+                    self::postString($request, 'password_baru'),
+                    self::postString($request, 'password_konfirmasi')
+                );
+            } catch (\Throwable $e) {
+                Logger::exception($e, 'Ganti password gagal diproses');
+                $result = ['ok' => false, 'message' => self::PESAN_SISTEM];
+            }
 
             if ($result['ok']) {
                 Flash::set('success', $result['message']);
@@ -80,5 +94,12 @@ final class AuthController
             'title' => 'Ganti Password',
             'error' => $error,
         ], 'app');
+    }
+
+    private static function postString(Request $request, string $key): string
+    {
+        $value = $request->post($key, '');
+
+        return is_string($value) ? $value : '';
     }
 }

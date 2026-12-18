@@ -103,12 +103,11 @@ final class TransaksiService
                     return self::penolakanStok($e, $idProdukSaatIni, $qtySaatIni, $produkRepo);
                 }
 
-                Logger::error(sprintf(
-                    'TransaksiService::simpan gagal pada percobaan %d [%s/%d]: %s',
+                Logger::exception($e, sprintf(
+                    'TransaksiService::simpan gagal pada percobaan %d [%s/%d]',
                     $attempt,
                     $sqlState,
-                    $driverCode,
-                    $e->getMessage()
+                    $driverCode
                 ));
 
                 return [
@@ -118,12 +117,7 @@ final class TransaksiService
                 ];
             } catch (Throwable $e) {
                 self::rollback($pdo);
-                Logger::error(sprintf(
-                    'TransaksiService::simpan gagal: %s in %s:%d',
-                    $e->getMessage(),
-                    $e->getFile(),
-                    $e->getLine()
-                ));
+                Logger::exception($e, 'TransaksiService::simpan gagal');
 
                 return [
                     'ok' => false,

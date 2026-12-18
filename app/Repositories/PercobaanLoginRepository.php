@@ -22,7 +22,7 @@ final class PercobaanLoginRepository
                 AND berhasil = 0
                 AND waktu >= ?'
         );
-        $stmt->execute([$this->limitUsername($username), $ipAddress, $this->cutoff($windowMinutes)]);
+        $stmt->execute([$this->limitUsername($username), $this->limitIp($ipAddress), $this->cutoff($windowMinutes)]);
 
         return (int) $stmt->fetchColumn();
     }
@@ -37,7 +37,7 @@ final class PercobaanLoginRepository
                 AND berhasil = 0
                 AND waktu >= ?'
         );
-        $stmt->execute([$this->limitUsername($username), $ipAddress, $this->cutoff($windowMinutes)]);
+        $stmt->execute([$this->limitUsername($username), $this->limitIp($ipAddress), $this->cutoff($windowMinutes)]);
         $value = $stmt->fetchColumn();
 
         return is_string($value) && $value !== '' ? $value : null;
@@ -51,7 +51,7 @@ final class PercobaanLoginRepository
         );
         $stmt->execute([
             $this->limitUsername($username),
-            mb_substr($ipAddress, 0, 45),
+            $this->limitIp($ipAddress),
             $berhasil ? 1 : 0,
         ]);
     }
@@ -67,5 +67,10 @@ final class PercobaanLoginRepository
     private function limitUsername(string $username): string
     {
         return mb_substr($username, 0, 50);
+    }
+
+    private function limitIp(string $ipAddress): string
+    {
+        return mb_substr($ipAddress, 0, 45);
     }
 }

@@ -36,6 +36,11 @@ use App\Core\Logger;
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
 
+// Tahan keluaran agar halaman error tidak tercampur output parsial saat terjadi exception.
+if (PHP_SAPI !== 'cli' && ob_get_level() === 0) {
+    ob_start(null, 0);
+}
+
 set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
     if (!(error_reporting() & $severity)) {
         return false;
@@ -43,16 +48,37 @@ set_error_handler(static function (int $severity, string $message, string $file,
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
 
-$renderFatalError = static function (Throwable $e): void {
-    $debug = defined('APP_DEBUG') && APP_DEBUG;
-    $details = sprintf('%s in %s:%d', $e->getMessage(), $e->getFile(), $e->getLine());
+$errorPageHtml = static function (int $status, string $heading, string $message): string {
+    return '<!doctype html><html lang="id"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>' . e($heading) . ' - MinimarketKu</title>'
+        . '<link rel="stylesheet" href="/assets/css/app.css"></head>'
+        . '<body class="auth-body"><main class="auth-wrap" id="konten">'
+        . '<section class="error-card" aria-labelledby="error-heading">'
+        . '<p class="error-code">' . e($status) . '</p>'
+        . '<h1 class="error-heading" id="error-heading">' . e($heading) . '</h1>'
+        . '<p class="error-message">' . e($message) . '</p>'
+        . '<a class="btn btn-primary" href="/">Kembali ke dashboard</a>'
+        . '</section></main></body></html>';
+};
 
+$clearOutputBuffers = static function (): void {
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+};
+
+$renderFatalError = static function (Throwable $e) use ($errorPageHtml, $clearOutputBuffers): void {
     if (PHP_SAPI === 'cli') {
-        fwrite(STDERR, 'Error: ' . $details . PHP_EOL);
+        fwrite(
+            STDERR,
+            'Error: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() . PHP_EOL
+        );
         exit(1);
     }
 
-    Logger::error($details);
+    Logger::exception($e, 'Uncaught exception');
+    $clearOutputBuffers();
 
     if (!headers_sent()) {
         http_response_code(500);
@@ -60,16 +86,16 @@ $renderFatalError = static function (Throwable $e): void {
         header('X-Content-Type-Options: nosniff');
     }
 
+    $debug = defined('APP_DEBUG') && APP_DEBUG;
     if ($debug) {
-        echo '<pre>' . htmlspecialchars((string) $e, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</pre>';
+        echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Kesalahan sistem</title></head>'
+            . '<body><pre>' . e((string) $e) . '</pre></body></html>';
     } else {
-        echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Kesalahan sistem</title>'
-            . '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;'
-            . 'background:#F6F5F2;color:#1C1B19;font-family:system-ui,sans-serif;padding:24px;}'
-            . 'main{max-width:420px;text-align:center;}h1{font-size:20px;}p{color:#5C5A55;}</style></head>'
-            . '<body><main><h1>Terjadi kesalahan sistem</h1>'
-            . '<p>Terjadi kesalahan sistem. Coba lagi atau hubungi admin.</p>'
-            . '<p><a href="/">Kembali ke dashboard</a></p></main></body></html>';
+        echo $errorPageHtml(
+            500,
+            'Terjadi kesalahan sistem',
+            'Terjadi kesalahan sistem. Coba lagi atau hubungi admin.'
+        );
     }
     exit;
 };
@@ -81,15 +107,7 @@ set_exception_handler(static function (Throwable $e) use ($renderFatalError): vo
 try {
     $env = Env::load(BASE_PATH . '/.env');
 } catch (Throwable $e) {
-    Logger::error($e->getMessage());
-    if (PHP_SAPI === 'cli') {
-        fwrite(STDERR, 'Error: ' . $e->getMessage() . PHP_EOL);
-        exit(1);
-    }
-    http_response_code(500);
-    header('Content-Type: text/plain; charset=UTF-8');
-    echo 'Terjadi kesalahan sistem. Coba lagi atau hubungi admin.';
-    exit;
+    $renderFatalError($e);
 }
 
 require_once BASE_PATH . '/app/config.php';
@@ -99,16 +117,7 @@ if (!@date_default_timezone_set(APP_TIMEZONE)) {
 }
 
 if (trim(DB_NAME) === '' || trim(DB_USER) === '') {
-    $message = 'Konfigurasi database tidak lengkap: DB_NAME dan DB_USER wajib diisi di .env';
-    Logger::error($message);
-    if (PHP_SAPI === 'cli') {
-        fwrite(STDERR, 'Error: ' . $message . PHP_EOL);
-    } else {
-        http_response_code(500);
-        header('Content-Type: text/plain; charset=UTF-8');
-        echo 'Terjadi kesalahan sistem. Coba lagi atau hubungi admin.';
-    }
-    exit(1);
+    $renderFatalError(new RuntimeException('Konfigurasi database tidak lengkap: DB_NAME dan DB_USER wajib diisi di .env'));
 }
 
 if (PHP_SAPI !== 'cli') {

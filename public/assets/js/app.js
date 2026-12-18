@@ -27,4 +27,59 @@
             dismissAlert(alert);
         }, 5000);
     });
+
+    // Filter kategori langsung mengirim form saat pilihan berubah.
+    document.querySelectorAll('select[data-auto-submit]').forEach(function (select) {
+        select.addEventListener('change', function () {
+            if (select.form) {
+                select.form.submit();
+            }
+        });
+    });
+
+    // Modal konfirmasi hapus produk.
+    var dialog = document.getElementById('dialog-hapus-produk');
+    var form = document.getElementById('form-hapus-produk');
+    var title = document.getElementById('dialog-hapus-judul');
+
+    if (dialog && form && title && typeof dialog.showModal === 'function') {
+        document.addEventListener('click', function (event) {
+            var target = event.target;
+            if (!(target instanceof Element)) {
+                return;
+            }
+
+            var opener = target.closest('[data-hapus-produk]');
+            if (!opener) {
+                return;
+            }
+
+            var id = opener.getAttribute('data-id') || '';
+            var nama = opener.getAttribute('data-nama') || '';
+            if (!/^\d+$/.test(id)) {
+                return;
+            }
+
+            form.setAttribute('action', '/produk/' + id + '/hapus');
+            title.textContent = 'Hapus produk ' + nama + '?';
+            dialog.showModal();
+
+            var cancel = dialog.querySelector('[data-modal-close]');
+            if (cancel) {
+                cancel.focus();
+            }
+        });
+
+        dialog.addEventListener('click', function (event) {
+            if (event.target === dialog) {
+                dialog.close();
+            }
+        });
+
+        dialog.querySelectorAll('[data-modal-close]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                dialog.close();
+            });
+        });
+    }
 })();

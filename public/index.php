@@ -5,7 +5,9 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
+use App\Controllers\LaporanController;
 use App\Controllers\LogController;
+use App\Controllers\PenggunaController;
 use App\Controllers\PosController;
 use App\Controllers\ProdukController;
 use App\Controllers\TransaksiController;
@@ -48,5 +50,19 @@ $router->post('/transaksi/{id:T[0-9]+}/hapus', [TransaksiController::class, 'hap
 
 // Rute admin (dibutuhkan agar pembatasan peran dapat diuji sejak Fase 1).
 $router->get('/log', [LogController::class, 'index'], ['auth' => true, 'role' => 'admin']);
+
+// Laporan penjualan: admin saja.
+$router->get('/laporan/harian', [LaporanController::class, 'harian'], ['auth' => true, 'role' => 'admin']);
+$router->get('/laporan/produk', [LaporanController::class, 'produk'], ['auth' => true, 'role' => 'admin']);
+$router->get('/laporan/{jenis}/csv', [LaporanController::class, 'csv'], ['auth' => true, 'role' => 'admin']);
+
+// Kelola pengguna: admin saja.
+$router->get('/pengguna', [PenggunaController::class, 'index'], ['auth' => true, 'role' => 'admin']);
+$router->get('/pengguna/tambah', [PenggunaController::class, 'tambah'], ['auth' => true, 'role' => 'admin']);
+$router->post('/pengguna/tambah', [PenggunaController::class, 'tambah'], ['auth' => true, 'role' => 'admin']);
+$router->get('/pengguna/{id:\d+}/edit', [PenggunaController::class, 'edit'], ['auth' => true, 'role' => 'admin']);
+$router->post('/pengguna/{id:\d+}/edit', [PenggunaController::class, 'edit'], ['auth' => true, 'role' => 'admin']);
+$router->post('/pengguna/{id:\d+}/status', [PenggunaController::class, 'status'], ['auth' => true, 'role' => 'admin']);
+$router->post('/pengguna/{id:\d+}/reset', [PenggunaController::class, 'reset'], ['auth' => true, 'role' => 'admin']);
 
 $router->dispatch(Request::fromGlobals());

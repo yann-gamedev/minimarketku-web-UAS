@@ -45,6 +45,42 @@ final class PenggunaRepository
     }
 
     /**
+     * Data minimal untuk menyegarkan sesi aktif tanpa memuat password_hash.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findSessionById(int $idPengguna): ?array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT id_pengguna, username, nama_lengkap, peran, aktif
+               FROM pengguna
+              WHERE id_pengguna = ?
+              LIMIT 1'
+        );
+        $stmt->execute([$idPengguna]);
+        $row = $stmt->fetch();
+
+        return $row === false ? null : $row;
+    }
+
+    /**
+     * Semua pengguna untuk halaman kelola pengguna (tanpa password_hash).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findAll(): array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT id_pengguna, username, nama_lengkap, peran, aktif, login_terakhir, created_at, updated_at
+               FROM pengguna
+              ORDER BY id_pengguna ASC'
+        );
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    /**
      * Pengguna aktif pertama dengan peran tertentu (dipakai skrip uji).
      *
      * @return array<string, mixed>|null
@@ -85,6 +121,24 @@ final class PenggunaRepository
         $stmt->execute([$username, $namaLengkap, $passwordHash, $peran]);
 
         return (int) Database::connection()->lastInsertId();
+    }
+
+    public function updateProfil(int $idPengguna, string $namaLengkap, string $peran): void
+    {
+        if (!in_array($peran, ['admin', 'kasir'], true)) {
+            throw new \InvalidArgumentException('Peran tidak dikenal: ' . $peran);
+        }
+
+        $stmt = Database::connection()->prepare(
+            'UPDATE pengguna SET nama_lengkap = ?, peran = ? WHERE id_pengguna = ?'
+        );
+        $stmt->execute([$namaLengkap, $peran, $idPengguna]);
+    }
+
+    public function setAktif(int $idPengguna, bool $aktif): void
+    {
+        $stmt = Database::connection()->prepare('UPDATE pengguna SET aktif = ? WHERE id_pengguna = ?');
+        $stmt->execute([$aktif ? 1 : 0, $idPengguna]);
     }
 
     public function updatePasswordHash(int $idPengguna, string $passwordHash): void

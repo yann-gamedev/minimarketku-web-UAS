@@ -18,6 +18,8 @@ final class Auth
     public const PASSWORD_MIN_LENGTH = 8;
     public const PASSWORD_MAX_BYTES = 72;
 
+    private static bool $sessionSynced = false;
+
     /**
      * Mencoba login. Mengembalikan ok=false beserta pesan yang aman ditampilkan.
      *
@@ -82,6 +84,7 @@ final class Auth
             session_regenerate_id(true);
         }
 
+        self::$sessionSynced = false;
         $_SESSION['user'] = [
             'id_pengguna' => (int) $user['id_pengguna'],
             'username' => (string) $user['username'],
@@ -198,12 +201,60 @@ final class Auth
             return;
         }
 
+        if (!self::$sessionSynced) {
+            self::$sessionSynced = true;
+            self::syncSessionUser();
+        }
+
+        if (!isset($_SESSION['user']) || !is_array($_SESSION['user'])) {
+            return;
+        }
+
         $_SESSION['last_activity'] = time();
+    }
+
+    /**
+     * Menyelaraskan sesi dengan data pengguna terbaru: perubahan nama/peran
+     * langsung berlaku, sedangkan akun yang dinonaktifkan langsung keluar.
+     */
+    private static function syncSessionUser(): void
+    {
+        $idPengguna = (int) ($_SESSION['user']['id_pengguna'] ?? 0);
+        if ($idPengguna <= 0) {
+            self::clearSessionUser();
+
+            return;
+        }
+
+        $users = new PenggunaRepository();
+        $fresh = $users->findSessionById($idPengguna);
+
+        if ($fresh === null) {
+            self::clearSessionUser();
+            Flash::set('error', 'Akun Anda tidak ditemukan. Silakan masuk kembali.');
+
+            return;
+        }
+
+        if ((int) $fresh['aktif'] !== 1) {
+            self::clearSessionUser();
+            Flash::set('error', 'Akun Anda dinonaktifkan. Hubungi admin.');
+
+            return;
+        }
+
+        $_SESSION['user'] = [
+            'id_pengguna' => (int) $fresh['id_pengguna'],
+            'username' => (string) $fresh['username'],
+            'nama_lengkap' => (string) $fresh['nama_lengkap'],
+            'peran' => (string) $fresh['peran'],
+        ];
     }
 
     private static function clearSessionUser(): void
     {
         unset($_SESSION['user'], $_SESSION['last_activity']);
+        self::$sessionSynced = false;
 
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);

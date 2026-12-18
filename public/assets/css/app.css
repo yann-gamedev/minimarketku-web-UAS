@@ -757,6 +757,7 @@ textarea.is-invalid:focus {
 }
 
 .table-wrap {
+    position: relative;
     overflow-x: auto;
 }
 
@@ -1759,4 +1760,85 @@ textarea.is-invalid:focus {
         padding: 0;
         border: 0;
     }
+}
+
+/* --------------------------------------------------------------------------
+   Laporan dan pengguna
+   -------------------------------------------------------------------------- */
+
+.toolbar-note {
+    flex: 1 1 280px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--text-2);
+}
+
+.form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+}
+
+.field-hint-block {
+    display: block;
+    margin: var(--s-2) 0 0;
+}
+
+select:disabled,
+input:disabled {
+    background: var(--surface-2);
+    color: var(--text-2);
+    cursor: not-allowed;
+}
+
+.row-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.row-note {
+    align-self: center;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-3);
+    white-space: nowrap;
+}
+
+.report-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+    margin-bottom: var(--s-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.report-tab {
+    padding: var(--s-2) var(--s-3);
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-2);
+    font-weight: 500;
+}
+
+.report-tab:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.report-tab.is-active {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+}
+
+.laporan-filter {
+    align-items: flex-end;
+}
+
+.report-meta {
+    margin: 0 0 var(--s-3);
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--text-2);
 }

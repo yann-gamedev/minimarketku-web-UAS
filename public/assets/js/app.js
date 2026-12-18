@@ -82,4 +82,38 @@
             });
         });
     }
+
+    // Modal konfirmasi hapus transaksi.
+    var dialogTrx = document.getElementById('dialog-hapus-transaksi');
+    if (dialogTrx && typeof dialogTrx.showModal === 'function') {
+        document.querySelectorAll('[data-hapus-transaksi]').forEach(function (opener) {
+            opener.addEventListener('click', function () {
+                dialogTrx.showModal();
+
+                var cancel = dialogTrx.querySelector('[data-modal-close]');
+                if (cancel) {
+                    cancel.focus();
+                }
+            });
+        });
+
+        dialogTrx.addEventListener('click', function (event) {
+            if (event.target === dialogTrx) {
+                dialogTrx.close();
+            }
+        });
+
+        dialogTrx.querySelectorAll('[data-modal-close]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                dialogTrx.close();
+            });
+        });
+    }
+
+    // Tombol cetak pada halaman struk.
+    document.querySelectorAll('[data-print]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            window.print();
+        });
+    });
 })();

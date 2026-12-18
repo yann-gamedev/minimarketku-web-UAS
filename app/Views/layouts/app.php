@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 /** @var string $content */
 /** @var string $title */
+/** @var list<string>|null $scripts */
 $pageTitle = isset($title) && $title !== '' ? (string) $title : 'MinimarketKu';
+$pageScripts = isset($scripts) && is_array($scripts) ? $scripts : [];
 $currentPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
 if (!is_string($currentPath) || $currentPath === '') {
     $currentPath = '/';
@@ -32,6 +34,9 @@ if ($currentPath !== '/') {
             </main>
         </div>
     </div>
+    <?php foreach ($pageScripts as $script): ?>
+        <script src="<?= e((string) $script) ?>" defer></script>
+    <?php endforeach; ?>
     <script src="/assets/js/app.js" defer></script>
 </body>
 </html>

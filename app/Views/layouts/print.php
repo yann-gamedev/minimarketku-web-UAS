@@ -15,5 +15,6 @@ $pageTitle = isset($title) && $title !== '' ? (string) $title : 'Struk';
 </head>
 <body class="print-body">
     <?= $content ?>
+    <script src="/assets/js/app.js" defer></script>
 </body>
 </html>

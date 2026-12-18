@@ -30,10 +30,6 @@ $adminMenu = [
 ];
 ?>
 <aside class="sidebar" aria-label="Navigasi utama">
-    <div class="brand">
-        <span class="brand-mark" aria-hidden="true">MK</span>
-        <span class="brand-name">MinimarketKu</span>
-    </div>
     <nav class="nav" aria-label="Menu">
         <?php foreach ($mainMenu as $item): ?>
             <?php $active = $isActive($item['href'], $item['exact']); ?>

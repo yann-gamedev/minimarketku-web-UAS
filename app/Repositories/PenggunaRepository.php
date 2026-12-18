@@ -44,6 +44,26 @@ final class PenggunaRepository
         return $row === false ? null : $row;
     }
 
+    /**
+     * Pengguna aktif pertama dengan peran tertentu (dipakai skrip uji).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findFirstActiveByPeran(string $peran): ?array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT id_pengguna, username, nama_lengkap, peran, aktif
+               FROM pengguna
+              WHERE peran = ? AND aktif = 1
+              ORDER BY id_pengguna ASC
+              LIMIT 1'
+        );
+        $stmt->execute([$peran]);
+        $row = $stmt->fetch();
+
+        return $row === false ? null : $row;
+    }
+
     public function existsByUsername(string $username): bool
     {
         $stmt = Database::connection()->prepare('SELECT 1 FROM pengguna WHERE username = ? LIMIT 1');

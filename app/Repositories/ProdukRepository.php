@@ -76,6 +76,27 @@ final class ProdukRepository
         return $row === false ? null : $row;
     }
 
+    /**
+     * Pencarian produk untuk POS: kode atau nama, maksimal 10 hasil.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function cariUntukPos(string $kataKunci): array
+    {
+        $pattern = '%' . $this->escapeLike($kataKunci) . '%';
+        $stmt = Database::connection()->prepare(
+            "SELECT id_produk, kode_produk, nama_produk, harga, stok
+               FROM produk
+              WHERE kode_produk LIKE ? ESCAPE '!' OR nama_produk LIKE ? ESCAPE '!'
+              ORDER BY (kode_produk = ?) DESC, (nama_produk = ?) DESC,
+                       CAST(SUBSTRING(kode_produk, 5) AS UNSIGNED) ASC, kode_produk ASC
+              LIMIT 10"
+        );
+        $stmt->execute([$pattern, $pattern, $kataKunci, $kataKunci]);
+
+        return $stmt->fetchAll();
+    }
+
     public function existsByNama(string $namaProduk): bool
     {
         $stmt = Database::connection()->prepare('SELECT 1 FROM produk WHERE nama_produk = ? LIMIT 1');

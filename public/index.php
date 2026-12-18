@@ -6,7 +6,9 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
 use App\Controllers\LogController;
+use App\Controllers\PosController;
 use App\Controllers\ProdukController;
+use App\Controllers\TransaksiController;
 use App\Core\Request;
 use App\Core\Router;
 
@@ -30,6 +32,19 @@ $router->post('/produk/tambah', [ProdukController::class, 'tambah'], ['auth' => 
 $router->get('/produk/{id:\d+}/edit', [ProdukController::class, 'edit'], ['auth' => true, 'role' => 'admin']);
 $router->post('/produk/{id:\d+}/edit', [ProdukController::class, 'edit'], ['auth' => true, 'role' => 'admin']);
 $router->post('/produk/{id:\d+}/hapus', [ProdukController::class, 'hapus'], ['auth' => true, 'role' => 'admin']);
+
+// Kasir (POS): semua peran.
+$router->get('/pos', [PosController::class, 'index'], ['auth' => true]);
+$router->get('/api/produk/cari', [PosController::class, 'cari'], ['auth' => true]);
+$router->post('/pos/simpan', [PosController::class, 'simpan'], ['auth' => true]);
+
+// Riwayat, detail, dan struk transaksi: semua peran (kasir dibatasi di repository).
+$router->get('/transaksi', [TransaksiController::class, 'index'], ['auth' => true]);
+$router->get('/transaksi/{id:T[0-9]+}', [TransaksiController::class, 'detail'], ['auth' => true]);
+$router->get('/transaksi/{id:T[0-9]+}/struk', [TransaksiController::class, 'struk'], ['auth' => true]);
+
+// Hapus transaksi: admin saja.
+$router->post('/transaksi/{id:T[0-9]+}/hapus', [TransaksiController::class, 'hapus'], ['auth' => true, 'role' => 'admin']);
 
 // Rute admin (dibutuhkan agar pembatasan peran dapat diuji sejak Fase 1).
 $router->get('/log', [LogController::class, 'index'], ['auth' => true, 'role' => 'admin']);

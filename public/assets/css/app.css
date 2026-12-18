@@ -1077,6 +1077,181 @@ textarea.is-invalid:focus {
 }
 
 /* --------------------------------------------------------------------------
+   Dashboard
+   -------------------------------------------------------------------------- */
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--s-4);
+    margin: 0 0 var(--s-4);
+}
+
+.stat-card {
+    padding: var(--s-4) var(--s-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+}
+
+.stat-label {
+    margin: 0 0 var(--s-2);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: var(--text-2);
+}
+
+.stat-value {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin-bottom: var(--s-4);
+}
+
+.dashboard-panel {
+    min-width: 0;
+}
+
+.card-subtitle {
+    margin: calc(var(--s-2) * -1) 0 var(--s-3);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-2);
+}
+
+.empty-note {
+    margin: 0;
+    color: var(--text-2);
+}
+
+.stock-list,
+.top-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stock-row,
+.top-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.stock-row:last-child,
+.top-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.stock-product {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2);
+    min-width: 0;
+}
+
+.stock-product .mono {
+    color: var(--text-2);
+}
+
+.stock-status {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s-2);
+}
+
+.stock-count {
+    min-width: 28px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    text-align: right;
+}
+
+.top-rank {
+    flex: 0 0 20px;
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.top-name {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.top-qty {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+
+.dashboard-recent {
+    padding-bottom: 0;
+    overflow: hidden;
+}
+
+.dashboard-recent .table-wrap {
+    margin: 0 calc(var(--s-5) * -1);
+    border-top: 1px solid var(--border);
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Log aktivitas
+   -------------------------------------------------------------------------- */
+
+.log-filter {
+    align-items: flex-end;
+}
+
+.data-table-compact th {
+    padding: 8px var(--s-4);
+}
+
+.data-table-compact td {
+    height: 36px;
+    padding: 6px var(--s-4);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.log-waktu,
+.log-aksi {
+    white-space: nowrap;
+}
+
+.log-keterangan {
+    min-width: 260px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --------------------------------------------------------------------------
    Kasir (POS)
    -------------------------------------------------------------------------- */
 
